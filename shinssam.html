@@ -130,7 +130,7 @@
   .wt { color: var(--warm); }
   .wh { color: var(--cool); }
   .sep { margin: 0 calc(var(--u) * 1); color: var(--dim); }
-  .mini { display: flex; align-items: center; gap: calc(var(--u) * 1); color: var(--time); --h: calc(var(--u) * 3.6); }
+  .mini { display: flex; align-items: center; gap: calc(var(--u) * 1); color: #ffffff; --h: calc(var(--u) * 3.6); }
   .mini .ap { font-size: calc(var(--u) * 2.1); color: var(--muted); margin-right: calc(var(--u) * .4); }
   .mini .nums { display: flex; gap: calc(var(--u) * .5); }
   .mini .colon { width: calc(var(--h) * .22); gap: calc(var(--h) * .22); }
@@ -154,7 +154,7 @@
   .ampm span.on { color: var(--time); }
   .time, .timer-digits { display: flex; align-items: center; gap: calc(var(--u) * 1.4); }
   .time { color: var(--time); }
-  .timer-digits { color: var(--ink); }
+  .timer-digits { color: #ffffff; }   /* 타이머 숫자: 검정의 보색(흰색) */
   .nums { display: flex; gap: calc(var(--u) * 1.4); }
   .sec-dot { width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); border-radius: 50%; background: var(--time); align-self: flex-start; margin-top: calc(var(--u) * 1.2); opacity: .15; transition: opacity .12s; }
   .sec-dot.on { opacity: 1; }
