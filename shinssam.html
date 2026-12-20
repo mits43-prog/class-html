@@ -37,11 +37,53 @@
     place-items: center;
     overflow: hidden;
     user-select: none;
+    --nav-h: clamp(40px, 6.5vh, 64px);
+    padding-top: var(--nav-h);
   }
   body.idle { cursor: none; }
 
+  /* 상단 메뉴바 */
+  .menubar {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: var(--nav-h);
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: #0b0d10;
+    border-bottom: 1px solid var(--line);
+    z-index: 10;
+    transition: opacity .4s;
+  }
+  body.idle .menubar { opacity: 0; pointer-events: none; }
+  .menubar .tab {
+    font-size: calc(var(--nav-h) * .36);
+    padding: 0 calc(var(--nav-h) * .45);
+    height: calc(var(--nav-h) * .72);
+    min-width: 0;
+    border-radius: calc(var(--nav-h) * .2);
+    color: var(--muted);
+    background: transparent;
+    border: 2px solid transparent;
+  }
+  .menubar .tab:hover { background: var(--btn-hover); color: var(--ink); }
+  .menubar .tab[aria-selected="true"] { color: var(--time); border-color: var(--time); background: #0d1a12; }
+
+  /* 수업 규칙 화면 */
+  .rules-inner {
+    height: 100%;
+    padding: calc(var(--u) * 5) calc(var(--u) * 6);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: calc(var(--u) * 3);
+    border: calc(var(--u) * 1.6) solid var(--frame);
+    border-radius: calc(var(--u) * 3.75);
+  }
+  .rules-title { font-size: calc(var(--u) * 6); font-weight: 800; color: var(--time); margin: 0; }
+  .rules-list { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(var(--u) * 1.6); }
+  .rules-list li { font-size: calc(var(--u) * 3.6); font-weight: 700; line-height: 1.35; color: var(--ink); }
+  .rules-empty { font-size: calc(var(--u) * 2.6); color: var(--muted); font-weight: 700; }
+
   .stage {
-    --stage-w: min(98vw, calc(98vh * 16 / 9));
+    --stage-w: min(98vw, calc((98vh - var(--nav-h)) * 16 / 9));
     --u: calc(var(--stage-w) / 100);
     width: var(--stage-w);
     aspect-ratio: 16 / 9;
@@ -179,7 +221,21 @@
 </head>
 <body>
 
-<div class="stage" id="stage">
+<nav class="menubar" role="tablist" aria-label="메뉴">
+  <button class="tab" role="tab" id="tabTimer" aria-selected="true" aria-controls="stage">⏱ 타이머</button>
+  <button class="tab" role="tab" id="tabRules" aria-selected="false" aria-controls="rulesView">📋 수업 규칙</button>
+</nav>
+
+<div class="stage" id="rulesView" role="tabpanel" aria-labelledby="tabRules" hidden>
+  <div class="rules-inner">
+    <h1 class="rules-title">수업 규칙</h1>
+    <!-- 규칙은 아래 RULES 목록(스크립트 맨 위 설정)에서 고칩니다 -->
+    <ol class="rules-list" id="rulesList"></ol>
+    <div class="rules-empty" id="rulesEmpty" hidden>수업 규칙을 준비 중입니다.</div>
+  </div>
+</div>
+
+<div class="stage" id="stage" role="tabpanel" aria-labelledby="tabTimer">
   <svg class="frame" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
     <rect id="track" x="13" y="13" width="1574" height="874" rx="47" ry="47"/>
     <rect id="bar" x="13" y="13" width="1574" height="874" rx="47" ry="47" pathLength="100"/>
@@ -250,7 +306,8 @@
   var LON = 126.6355;
   var WEATHER_REFRESH_MIN = 10;
   var TZ = "Asia/Seoul";
-  var PRESETS = [1, 3, 5, 10, 15, 20, 30];
+  var PRESETS = [1, 3, 5, 10, 15, 20, 30, 40];
+  var RULES = [];   // 수업 규칙: 예) ["수업 시간에는 바른 자세로 앉아요", "발표할 때는 손을 들어요"]
   var MAX_SEC = 99 * 60 + 59;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -550,6 +607,25 @@
     if (document.visibilityState === "visible") { tick(); if (running) requestWake(); loadWeather(); }
   });
 
+  /* ===== 상단 메뉴 (타이머 / 수업 규칙) ===== */
+  var view = "timer";
+  (function renderRules() {
+    var list = $("rulesList");
+    RULES.forEach(function (r) { var li = document.createElement("li"); li.textContent = r; list.appendChild(li); });
+    $("rulesEmpty").hidden = RULES.length > 0;
+    list.hidden = RULES.length === 0;
+  })();
+  function showView(v) {
+    view = v;
+    $("stage").hidden = v !== "timer";
+    $("rulesView").hidden = v !== "rules";
+    $("tabTimer").setAttribute("aria-selected", String(v === "timer"));
+    $("tabRules").setAttribute("aria-selected", String(v === "rules"));
+    wake();
+  }
+  $("tabTimer").addEventListener("click", function () { showView("timer"); });
+  $("tabRules").addEventListener("click", function () { showView("rules"); });
+
   /* ===== 버튼 연결 ===== */
   var presetBox = $("presets");
   PRESETS.forEach(function (m) {
@@ -584,6 +660,7 @@
   document.addEventListener("keydown", function (e) {
     var onButton = e.target && e.target.tagName === "BUTTON";
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (view !== "timer" && !/^[fFㄹ]$/.test(e.key)) return;
     switch (e.key) {
       case " ": case "Enter":
         if (onButton) return;
