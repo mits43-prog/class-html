@@ -212,7 +212,9 @@
     gap: calc(var(--u) * .9);
     transition: opacity .4s;
   }
-  body.idle .controls { opacity: 0; pointer-events: none; }
+  /* 자동 숨김 때 시간 버튼 줄만 숨기고, 처음으로·소리·전체화면 줄은 항상 표시 */
+  .controls .row { transition: opacity .4s; }
+  body.idle .controls .row:not(.keep) { opacity: 0; pointer-events: none; }
   .row { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * .9); }
   button {
     font-family: inherit;
@@ -326,7 +328,7 @@
         <button id="p10">+10초</button>
         <button id="p1" title="+1분 (↑)">+1분</button>
       </div>
-      <div class="row">
+      <div class="row keep">
         <button id="reset" title="타이머를 끝내고 시계로 (R)">↺ 처음으로</button>
         <button id="mute" title="소리 켜기/끄기 (M)">🔔 소리 켜짐</button>
         <button id="full" title="전체화면 (F)">⛶ 전체화면</button>
