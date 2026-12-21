@@ -25,7 +25,11 @@
     --btn-hover: #222830;
     --font: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
     color-scheme: dark;
+    /* 화면 단위: 브라우저 주소창·도구막대를 뺀 실제 보이는 크기 (스크립트가 정확한 값으로 덮어씀) */
+    --vh: 1vh;
+    --vw: 1vw;
   }
+  @supports (height: 100dvh) { :root { --vh: 1dvh; --vw: 1dvw; } }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { height: 100%; margin: 0; }
@@ -37,8 +41,8 @@
     place-items: center;
     overflow: hidden;
     user-select: none;
-    --nav-h: clamp(40px, 6.5vh, 64px);
-    --side-w: clamp(76px, 8vw, 120px);
+    --nav-h: clamp(40px, calc(var(--vh) * 6.5), 64px);
+    --side-w: clamp(76px, calc(var(--vw) * 8), 120px);
     padding-top: var(--nav-h);
     padding-right: var(--side-w);
   }
@@ -115,7 +119,7 @@
   .rules-empty { font-size: calc(var(--u) * 2.6); color: var(--muted); font-weight: 700; }
 
   .stage {
-    --stage-w: min(calc(98vw - var(--side-w)), calc((98vh - var(--nav-h)) * 16 / 9));
+    --stage-w: min(calc(var(--vw) * 98 - var(--side-w)), calc((var(--vh) * 98 - var(--nav-h)) * 16 / 9));
     --u: calc(var(--stage-w) / 100);
     width: var(--stage-w);
     aspect-ratio: 16 / 9;
@@ -363,6 +367,19 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var body = document.body;
+
+  /* 실제로 보이는 창 크기에 맞춰 무대 크기 계산 (크롬 주소창·탭·확대 배율 때문에 아래가 잘리지 않게) */
+  function fitViewport() {
+    var vv = window.visualViewport;
+    var w = document.documentElement.clientWidth || window.innerWidth;
+    var h = Math.min(window.innerHeight, vv ? vv.height : window.innerHeight, document.documentElement.clientHeight || window.innerHeight);
+    document.documentElement.style.setProperty("--vh", (h / 100) + "px");
+    document.documentElement.style.setProperty("--vw", (w / 100) + "px");
+  }
+  fitViewport();
+  window.addEventListener("resize", fitViewport);
+  window.addEventListener("orientationchange", fitViewport);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", fitViewport);
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ===== 7세그먼트 ===== */
