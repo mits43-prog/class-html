@@ -119,6 +119,26 @@
   .rules-list { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(var(--u) * 2.2); counter-reset: rule; }
   .rules-list li { font-size: calc(var(--u) * 4.4); font-weight: 800; line-height: 1.3; color: #ffffff; counter-increment: rule; display: flex; align-items: center; gap: calc(var(--u) * 2); }
   .rules-list li::before { content: counter(rule); flex: none; width: calc(var(--u) * 6.4); height: calc(var(--u) * 6.4); border-radius: 50%; background: var(--time); color: #04210f; display: grid; place-items: center; font-size: calc(var(--u) * 3.8); }
+  /* 신선 교과서 화면 */
+  .books-inner {
+    height: 100%;
+    padding: calc(var(--u) * 2.4) calc(var(--u) * 5);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: calc(var(--u) * 1.2);
+    border: calc(var(--u) * 1.6) solid var(--frame);
+    border-radius: calc(var(--u) * 3.75);
+  }
+  .books-title { font-size: calc(var(--u) * 3.6); font-weight: 800; color: var(--time); margin: 0; }
+  .books { width: 100%; border-collapse: separate; border-spacing: 0; font-size: calc(var(--u) * 2.2); line-height: 1.2; table-layout: fixed; }
+  .books th, .books td { padding: calc(var(--u) * .55) calc(var(--u) * 1.2); text-align: center; border-bottom: 1px solid var(--line); }
+  .books thead th { background: #14171b; color: var(--time); font-weight: 800; border-bottom: 2px solid var(--time); }
+  .books thead th:first-child { border-top-left-radius: calc(var(--u) * 1); }
+  .books thead th:last-child { border-top-right-radius: calc(var(--u) * 1); }
+  .books tbody th { color: var(--amber); font-weight: 800; width: 22%; }
+  .books td { color: #ffffff; font-weight: 700; }
+  .books td .au { color: var(--muted); font-weight: 600; margin-left: calc(var(--u) * .4); }
+  .books td.none { color: var(--dim); }
+  .books tbody tr:nth-child(even) th, .books tbody tr:nth-child(even) td { background: #0b0d10; }
   .rules-empty { font-size: calc(var(--u) * 2.6); color: var(--muted); font-weight: 700; }
 
   .stage {
@@ -265,6 +285,7 @@
 <nav class="menubar" role="tablist" aria-label="메뉴">
   <button class="tab" role="tab" id="tabTimer" aria-selected="true" aria-controls="stage">⏱ 타이머</button>
   <button class="tab" role="tab" id="tabRules" aria-selected="false" aria-controls="rulesView">📋 수업 규칙</button>
+  <button class="tab" role="tab" id="tabBooks" aria-selected="false" aria-controls="booksView">📚 신선 교과서</button>
 </nav>
 
 <aside class="sites" id="sites" aria-label="수업 사이트 바로가기"></aside>
@@ -275,6 +296,28 @@
     <!-- 규칙은 아래 RULES 목록(스크립트 맨 위 설정)에서 고칩니다 -->
     <ol class="rules-list" id="rulesList"></ol>
     <div class="rules-empty" id="rulesEmpty" hidden>수업 규칙을 준비 중입니다.</div>
+  </div>
+</div>
+
+<div class="stage" id="booksView" role="tabpanel" aria-labelledby="tabBooks" hidden>
+  <div class="books-inner">
+    <h1 class="books-title">신선 교과서</h1>
+    <table class="books">
+      <thead>
+        <tr><th scope="col">구분</th><th scope="col">3~4학년군</th><th scope="col">5~6학년군</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">사회</th><td>아이스크림미디어<span class="au">(한준희)</span></td><td>천재교과서<span class="au">(김정인)</span></td></tr>
+        <tr><th scope="row">사회과부도</th><td class="none">–</td><td>천재교과서<span class="au">(김정인)</span></td></tr>
+        <tr><th scope="row">수학, 수학익힘</th><td>아이스크림미디어<span class="au">(김성여)</span></td><td>아이스크림미디어<span class="au">(김성여)</span></td></tr>
+        <tr><th scope="row">과학, 실험관찰</th><td>천재교과서<span class="au">(정용재)</span></td><td>비상교육<span class="au">(강석진)</span></td></tr>
+        <tr><th scope="row">실과</th><td class="none">–</td><td>천재교과서<span class="au">(이춘식)</span></td></tr>
+        <tr><th scope="row">체육</th><td>천재교과서<span class="au">(고문수)</span></td><td>아이스크림미디어<span class="au">(김명숙)</span></td></tr>
+        <tr><th scope="row">음악</th><td>지학사<span class="au">(허정미)</span></td><td>지학사<span class="au">(허정미)</span></td></tr>
+        <tr><th scope="row">미술</th><td>비상교육<span class="au">(이재영)</span></td><td>금성출판사<span class="au">(김정선)</span></td></tr>
+        <tr><th scope="row">영어</th><td>미래엔<span class="au">(강정진)</span></td><td>천재교육<span class="au">(이동환)</span></td></tr>
+      </tbody>
+    </table>
   </div>
 </div>
 
@@ -729,12 +772,15 @@
     view = v;
     $("stage").hidden = v !== "timer";
     $("rulesView").hidden = v !== "rules";
+    $("booksView").hidden = v !== "books";
+    $("tabBooks").setAttribute("aria-selected", String(v === "books"));
     $("tabTimer").setAttribute("aria-selected", String(v === "timer"));
     $("tabRules").setAttribute("aria-selected", String(v === "rules"));
     wake();
   }
   $("tabTimer").addEventListener("click", function () { showView("timer"); });
   $("tabRules").addEventListener("click", function () { showView("rules"); });
+  $("tabBooks").addEventListener("click", function () { showView("books"); });
 
   /* ===== 버튼 연결 ===== */
   var presetBox = $("presets");
